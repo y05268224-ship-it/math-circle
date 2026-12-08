@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2つの円の交点と線分の関係を調べよう</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --sub: #475569;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    header h1 {
+      font-size: 1.05rem;
+      margin: 0;
+      font-weight: 700;
+    }
+    header span {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      align-items: start;
+      gap: 14px;
+      padding: 14px;
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 900px) {
+      .main { grid-template-columns: 1fr; }
+    }
+    .canvas-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      height: 520px;
+      width: 100%;
+    }
+    @media (max-width: 900px) {
+      .canvas-wrap { height: 420px; }
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+    .canvas-tip {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      color: var(--sub);
+      pointer-events: none;
+    }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--sub);
+      margin: 0 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .step-btn {
+      padding: 8px 4px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--sub);
+      transition: 0.15s;
+    }
+    .step-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .mission-box {
+      background: var(--blue-bg);
+      border-left: 4px solid var(--blue);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .mission-label {
+      font-weight: 700;
+      color: var(--blue);
+      font-size: 0.8rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .hint-toggle {
+      margin-top: 8px;
+      background: #fff;
+      border: 1px solid #93c5fd;
+      color: var(--blue);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .hint-box {
+      margin-top: 8px;
+      background: var(--amber-bg);
+      border: 1px solid #fcd34d;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #78350f;
+      display: none;
+    }
+    .hint-box.open { display: block; }
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .metric {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .metric.equal {
+      background: var(--green-bg);
+      border-color: #6ee7b7;
+    }
+    .metric-label {
+      font-size: 0.74rem;
+      color: var(--sub);
+      display: block;
+    }
+    .metric-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+      display: block;
+    }
+    .slider-group {
+      margin-bottom: 10px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 28px;
+      cursor: pointer;
+    }
+    .toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-item input {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    .reset-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--sub);
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>2つの円の交点と線分の関係を調べよう</h1>
+    <span>点A・点Bをドラッグして動かすこともできます</span>
+  </header>
+
+  <div class="main">
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="simCanvas"></canvas>
+      <div class="canvas-tip">操作：スライダーで半径を調整 ／ 画面上の点A・点Bをドラッグで移動</div>
+    </div>
+
+    <div class="panel">
+      <!-- ミッション＆ヒント -->
+      <div class="card">
+        <div class="card-title">ミッションを選ぼう</div>
+        <div class="steps">
+          <button class="step-btn active" data-step="1">STEP 1</button>
+          <button class="step-btn" data-step="2">STEP 2</button>
+          <button class="step-btn" data-step="3">STEP 3</button>
+          <button class="step-btn" data-step="4">STEP 4</button>
+        </div>
+        <div class="mission-box">
+          <span class="mission-label" id="missionTitle">STEP 1：観察しよう</span>
+          <div id="missionText"></div>
+          <button class="hint-toggle" id="hintBtn">💡 ヒントを見る</button>
+          <div class="hint-box" id="hintText"></div>
+        </div>
+      </div>
+
+      <!-- 測定データ -->
+      <div class="card">
+        <div class="card-title">
+          <span>交わり方のデータ</span>
+          <span id="statusBadge" style="font-size:0.75rem; color:#059669;"></span>
+        </div>
+        <div class="metrics">
+          <div class="metric" id="boxAngle">
+            <span class="metric-label">交わる角度</span>
+            <span class="metric-val" id="valAngle">90°</span>
+          </div>
+          <div class="metric" id="boxAM">
+            <span class="metric-label">AMの長さ</span>
+            <span class="metric-val" id="valAM">-</span>
+          </div>
+          <div class="metric" id="boxBM">
+            <span class="metric-label">BMの長さ</span>
+            <span class="metric-val" id="valBM">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- コントロール -->
+      <div class="card">
+        <div class="card-title">円の設定</div>
+        <div class="slider-group">
+          <div class="slider-head">
+            <span style="color:var(--blue);">円Aの半径</span>
+            <span id="labelRA">3.6 cm</span>
+          </div>
+          <input type="range" id="sliderRA" min="1.5" max="6.0" step="0.1" value="3.6" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head">
+            <span style="color:var(--red);">円Bの半径</span>
+            <span id="labelRB">4.8 cm</span>
+          </div>
+          <input type="range" id="sliderRB" min="1.5" max="6.0" step="0.1" value="4.8" />
+        </div>
+
+        <div class="toggles">
+          <label class="toggle-item">
+            <input type="checkbox" id="chkLock" />
+            <span>2つの円の半径を同じにして動かす</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chkAux" />
+            <span>補助線（P・QとA・Bを結ぶ線）を表示</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chkTick" />
+            <span>同じ長さのしるしを表示</span>
+          </label>
+        </div>
+
+        <button class="reset-btn" id="resetBtn">はじめの状態にもどす</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("simCanvas");
+    const canvasWrap = document.getElementById("canvasWrap");
+    const ctx = canvas.getContext("2d");
+
+    const missions = {
+      1: {
+        title: "STEP 1：まずは自由に動かして観察しよう",
+        text: "円Aと円Bの半径を変えたり、点A・点Bを動かしたりしてみよう。2つの交点P・Qを結ぶ直線と、線分ABはいつもどんな角度で交わっているかな？",
+        hint: "半径がバラバラのときでも、「交わる角度」と「AMの長さ・BMの長さ」がどうなっているか数値をくらべてみよう。"
+      },
+      2: {
+        title: "STEP 2：特別な条件を見つけよう",
+        text: "円Aの半径と円Bの半径を「ぴったり同じ値」にしてみよう。交点Mの位置や、AMとBMの長さにはどんな変化が起きるかな？自分の言葉でノートに書いてみよう。",
+        hint: "「2つの円の半径を同じにして動かす」にチェックを入れて、半径や点A・Bの位置を動かしても変わらない共通点をさがそう。"
+      },
+      3: {
+        title: "STEP 3：なぜ90°に交わるのか考えよう",
+        text: "「補助線（P・QとA・Bを結ぶ線）」にチェックを入れてみよう。直線PQを折り目として図形を見たとき、どんなことがいえるかな？",
+        hint: "点Pと点Qはどちらも円Aの周上にあるので、AP と AQ はどちらも円Aの半径で同じ長さになるね。点B側はどうかな？"
+      },
+      4: {
+        title: "STEP 4：なぜAMとBMが等しくなるのか考えよう",
+        text: "2つの円の半径が等しいとき、4本の補助線（AP, AQ, BP, BQ）の長さはどうなっているかな？そこから、なぜ点Mが線分ABのちょうど真ん中にくるのか考えてみよう。",
+        hint: "4本の線（AP, AQ, BP, BQ）がすべて同じ長さになると、左右にも上下にもぴったり対称な図形ができることに注目しよう。"
+      }
+    };
+
+    const PX_PER_CM = 45;
+    let initialized = false;
+    let state = {
+      ax: 0, ay: 0,
+      bx: 0, by: 0,
+      rA: 3.6,
+      rB: 4.8,
+      step: 1,
+      lockRadius: false,
+      showAux: false,
+      showTick: false,
+      dragging: null
+    };
+
+    function initPositions() {
+      const rect = canvasWrap.getBoundingClientRect();
+      const w = rect.width || 640;
+      const h = rect.height || 520;
+      state.ax = w * 0.36;
+      state.ay = h * 0.50;
+      state.bx = w * 0.64;
+      state.by = h * 0.50;
+      initialized = true;
+    }
+
+    function resizeCanvas() {
+      const rect = canvasWrap.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!initialized) {
+        initPositions();
+      }
+      draw();
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    if (window.ResizeObserver) {
+      new ResizeObserver(resizeCanvas).observe(canvasWrap);
+    }
+
+    // ミッション切り替え
+    document.querySelectorAll(".step-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".step-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.step = Number(btn.dataset.step);
+        updateMissionUI();
+      });
+    });
+
+    const hintBtn = document.getElementById("hintBtn");
+    const hintText = document.getElementById("hintText");
+    hintBtn.addEventListener("click", () => {
+      hintText.classList.toggle("open");
+      hintBtn.textContent = hintText.classList.contains("open") ? "💡 ヒントをとじる" : "💡 ヒントを見る";
+    });
+
+    function updateMissionUI() {
+      const m = missions[state.step];
+      document.getElementById("missionTitle").textContent = m.title;
+      document.getElementById("missionText").textContent = m.text;
+      hintText.textContent = m.hint;
+      hintText.classList.remove("open");
+      hintBtn.textContent = "💡 ヒントを見る";
+    }
+
+    // スライダー＆トグル
+    const sliderRA = document.getElementById("sliderRA");
+    const sliderRB = document.getElementById("sliderRB");
+    const chkLock = document.getElementById("chkLock");
+    const chkAux = document.getElementById("chkAux");
+    const chkTick = document.getElementById("chkTick");
+
+    sliderRA.addEventListener("input", () => {
+      state.rA = parseFloat(sliderRA.value);
+      if (state.lockRadius) {
+        state.rB = state.rA;
+        sliderRB.value = state.rB.toFixed(1);
+      }
+      updateLabels();
+      draw();
+    });
+
+    sliderRB.addEventListener("input", () => {
+      state.rB = parseFloat(sliderRB.value);
+      if (state.lockRadius) {
+        state.rA = state.rB;
+        sliderRA.value = state.rA.toFixed(1);
+      }
+      updateLabels();
+      draw();
+    });
+
+    chkLock.addEventListener("change", () => {
+      state.lockRadius = chkLock.checked;
+      if (state.lockRadius) {
+        state.rB = state.rA;
+        sliderRB.value = state.rB.toFixed(1);
+      }
+      updateLabels();
+      draw();
+    });
+
+    chkAux.addEventListener("change", () => {
+      state.showAux = chkAux.checked;
+      draw();
+    });
+
+    chkTick.addEventListener("change", () => {
+      state.showTick = chkTick.checked;
+      draw();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.rA = 3.6;
+      state.rB = 4.8;
+      state.lockRadius = false;
+      state.showAux = false;
+      state.showTick = false;
+      sliderRA.value = "3.6";
+      sliderRB.value = "4.8";
+      chkLock.checked = false;
+      chkAux.checked = false;
+      chkTick.checked = false;
+      initPositions();
+      updateLabels();
+      draw();
+    });
+
+    function updateLabels() {
+      document.getElementById("labelRA").textContent = state.rA.toFixed(1) + " cm";
+      document.getElementById("labelRB").textContent = state.rB.toFixed(1) + " cm";
+    }
+
+    // ドラッグ操作
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function onDown(e) {
+      const p = getPos(e);
+      const dA = Math.hypot(p.x - state.ax, p.y - state.ay);
+      const dB = Math.hypot(p.x - state.bx, p.y - state.by);
+      if (dA < 26) state.dragging = "A";
+      else if (dB < 26) state.dragging = "B";
+    }
+
+    function onMove(e) {
+      if (!state.dragging) return;
+      e.preventDefault();
+      const p = getPos(e);
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.max(30, Math.min(rect.width - 30, p.x));
+      const y = Math.max(30, Math.min(rect.height - 30, p.y));
+      if (state.dragging === "A") {
+        state.ax = x;
+        state.ay = y;
+      } else {
+        state.bx = x;
+        state.by = y;
+      }
+      draw();
+    }
+
+    function onUp() { state.dragging = null; }
+
+    canvas.addEventListener("mousedown", onDown);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    canvas.addEventListener("touchstart", onDown, { passive: false });
+    window.addEventListener("touchmove", onMove, { passive: false });
+    window.addEventListener("touchend", onUp);
+
+    function drawTick(x1, y1, x2, y2, count, color) {
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 12) return;
+      const ux = dx / len;
+      const uy = dy / len;
+      const nx = -uy;
+      const ny = ux;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      const offsets = count === 1 ? [0] : [-3.5, 3.5];
+      offsets.forEach(off => {
+        ctx.beginPath();
+        ctx.moveTo(mx + ux * off - nx * 6, my + uy * off - ny * 6);
+        ctx.lineTo(mx + ux * off + nx * 6, my + uy * off + ny * 6);
+        ctx.stroke();
+      });
+    }
+
+    function draw() {
+      const rect = canvasWrap.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // グリッド背景
+      ctx.strokeStyle = "#f1f5f9";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 30) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 30) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      const rApx = state.rA * PX_PER_CM;
+      const rBpx = state.rB * PX_PER_CM;
+      const dx = state.bx - state.ax;
+      const dy = state.by - state.ay;
+      const d = Math.hypot(dx, dy);
+
+      // 2円描画
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = "rgba(37, 99, 235, 0.75)";
+      ctx.fillStyle = "rgba(37, 99, 235, 0.04)";
+      ctx.beginPath(); ctx.arc(state.ax, state.ay, rApx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = "rgba(220, 38, 38, 0.75)";
+      ctx.fillStyle = "rgba(220, 38, 38, 0.04)";
+      ctx.beginPath(); ctx.arc(state.bx, state.by, rBpx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // 線分AB
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(state.ax, state.ay);
+      ctx.lineTo(state.bx, state.by);
+      ctx.stroke();
+
+      const hasTwoIntersections = d > Math.abs(rApx - rBpx) + 1 && d < rApx + rBpx - 1;
+      const isRadiusEqual = Math.abs(state.rA - state.rB) < 0.01;
+
+      if (hasTwoIntersections) {
+        const a = (rApx * rApx - rBpx * rBpx + d * d) / (2 * d);
+        const hLen = Math.sqrt(Math.max(0, rApx * rApx - a * a));
+        const ux = dx / d;
+        const uy = dy / d;
+        const mx = state.ax + a * ux;
+        const my = state.ay + a * uy;
+        const px = mx - hLen * uy;
+        const py = my + hLen * ux;
+        const qx = mx + hLen * uy;
+        const qy = my - hLen * ux;
+
+        // 補助線（AP, AQ, BP, BQ）
+        if (state.showAux) {
+          ctx.save();
+          ctx.setLineDash([5, 5]);
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = "#2563eb";
+          ctx.beginPath(); ctx.moveTo(state.ax, state.ay); ctx.lineTo(px, py); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(state.ax, state.ay); ctx.lineTo(qx, qy); ctx.stroke();
+
+          ctx.strokeStyle = "#dc2626";
+          ctx.beginPath(); ctx.moveTo(state.bx, state.by); ctx.lineTo(px, py); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(state.bx, state.by); ctx.lineTo(qx, qy); ctx.stroke();
+          ctx.restore();
+
+          if (state.showTick) {
+            if (isRadiusEqual) {
+              drawTick(state.ax, state.ay, px, py, 1, "#059669");
+              drawTick(state.ax, state.ay, qx, qy, 1, "#059669");
+              drawTick(state.bx, state.by, px, py, 1, "#059669");
+              drawTick(state.bx, state.by, qx, qy, 1, "#059669");
+            } else {
+              drawTick(state.ax, state.ay, px, py, 1, "#2563eb");
+              drawTick(state.ax, state.ay, qx, qy, 1, "#2563eb");
+              drawTick(state.bx, state.by, px, py, 2, "#dc2626");
+              drawTick(state.bx, state.by, qx, qy, 2, "#dc2626");
+            }
+          }
+        }
+
+        // 2交点を結ぶ直線PQ（延長線含む）
+        const vx = qx - px;
+        const vy = qy - py;
+        const vLen = Math.hypot(vx, vy);
+        const vux = vx / vLen;
+        const vuy = vy / vLen;
+
+        ctx.strokeStyle = "#059669";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(px - vux * 70, py - vuy * 70);
+        ctx.lineTo(qx + vux * 70, qy + vuy * 70);
+        ctx.stroke();
+
+        // 直角記号
+        const sq = 12;
+        ctx.strokeStyle = "#059669";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(mx + ux * sq, my + uy * sq);
+        ctx.lineTo(mx + ux * sq - uy * sq, my + uy * sq + ux * sq);
+        ctx.lineTo(mx - uy * sq, my + ux * sq);
+        ctx.stroke();
+
+        // AM = BM の等長記号
+        if (state.showTick && isRadiusEqual) {
+          drawTick(state.ax, state.ay, mx, my, 2, "#334155");
+          drawTick(state.bx, state.by, mx, my, 2, "#334155");
+        }
+
+        // 点P, Q, M描画
+        [
+          { x: px, y: py, label: "P", color: "#059669", ox: -16, oy: -8 },
+          { x: qx, y: qy, label: "Q", color: "#059669", ox: -16, oy: 18 },
+          { x: mx, y: my, label: "M", color: "#0f172a", ox: 8, oy: -8 }
+        ].forEach(pt => {
+          ctx.fillStyle = pt.color;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = "bold 15px sans-serif";
+          ctx.fillText(pt.label, pt.x + pt.ox, pt.y + pt.oy);
+        });
+
+        // 数値更新
+        const amCm = (a / PX_PER_CM);
+        const bmCm = ((d - a) / PX_PER_CM);
+        document.getElementById("valAngle").textContent = "90°";
+        document.getElementById("valAM").textContent = amCm.toFixed(2) + " cm";
+        document.getElementById("valBM").textContent = bmCm.toFixed(2) + " cm";
+
+        const equalAMBM = Math.abs(amCm - bmCm) < 0.02;
+        document.getElementById("boxAM").classList.toggle("equal", equalAMBM);
+        document.getElementById("boxBM").classList.toggle("equal", equalAMBM);
+        document.getElementById("statusBadge").textContent = equalAMBM ? "AM と BM の長さが一致！" : "";
+      } else {
+        document.getElementById("valAngle").textContent = "-";
+        document.getElementById("valAM").textContent = "-";
+        document.getElementById("valBM").textContent = "-";
+        document.getElementById("boxAM").classList.remove("equal");
+        document.getElementById("boxBM").classList.remove("equal");
+        document.getElementById("statusBadge").textContent = "2つの円が2点で交わるように調整しよう";
+
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "bold 15px sans-serif";
+        ctx.fillText("2つの円が2点で交わるように半径や距離を動かそう", 20, 32);
+      }
+
+      // 中心A, B描画
+      [
+        { x: state.ax, y: state.ay, label: "A", color: "#2563eb" },
+        { x: state.bx, y: state.by, label: "B", color: "#dc2626" }
+      ].forEach(pt => {
+        ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = pt.color;
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText(pt.label, pt.x - 18, pt.y - 10);
+      });
+    }
+
+    updateMissionUI();
+    updateLabels();
+    resizeCanvas();
+  </script>
+</body>
+</html>
