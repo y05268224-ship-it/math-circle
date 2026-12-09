@@ -28,52 +28,55 @@
       color: var(--text);
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
     }
     header {
       background: #1e293b;
       color: #fff;
-      padding: 10px 18px;
+      padding: 8px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
+      flex-shrink: 0;
       gap: 8px;
     }
     header h1 {
-      font-size: 1.05rem;
+      font-size: 1rem;
       margin: 0;
       font-weight: 700;
     }
     header span {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: #cbd5e1;
     }
     .main {
       display: grid;
-      grid-template-columns: 1fr 370px;
-      align-items: start;
-      gap: 14px;
-      padding: 14px;
+      grid-template-columns: 1fr 360px;
+      gap: 10px;
+      padding: 10px;
       flex: 1;
-      max-width: 1280px;
+      min-height: 0;
+      max-width: 1400px;
       width: 100%;
       margin: 0 auto;
     }
-    @media (max-width: 900px) {
-      .main { grid-template-columns: 1fr; }
+    @media (max-width: 820px) {
+      .main {
+        grid-template-columns: 1fr 310px;
+        gap: 8px;
+        padding: 8px;
+      }
+      header span { display: none; }
     }
     .canvas-wrap {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       position: relative;
       overflow: hidden;
-      height: 520px;
+      height: 100%;
       width: 100%;
-    }
-    @media (max-width: 900px) {
-      .canvas-wrap { height: 420px; }
     }
     canvas {
       width: 100%;
@@ -85,32 +88,36 @@
     canvas:active { cursor: grabbing; }
     .canvas-tip {
       position: absolute;
-      bottom: 10px;
-      left: 12px;
-      background: rgba(255, 255, 255, 0.9);
+      bottom: 8px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
+      padding: 3px 8px;
+      font-size: 0.74rem;
       color: var(--sub);
       pointer-events: none;
     }
     .panel {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
+      height: 100%;
+      overflow-y: auto;
+      padding-right: 2px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      flex-shrink: 0;
     }
     .card-title {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--sub);
-      margin: 0 0 10px 0;
+      margin: 0 0 6px 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -118,16 +125,16 @@
     .steps {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 4px;
+      margin-bottom: 8px;
     }
     .step-btn {
-      padding: 8px 4px;
+      padding: 6px 2px;
       border: 1px solid var(--border);
       background: #f1f5f9;
-      border-radius: 8px;
+      border-radius: 6px;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       cursor: pointer;
       color: var(--sub);
       transition: 0.15s;
@@ -139,38 +146,38 @@
     }
     .mission-box {
       background: var(--blue-bg);
-      border-left: 4px solid var(--blue);
-      padding: 10px 12px;
+      border-left: 3px solid var(--blue);
+      padding: 8px 10px;
       border-radius: 6px;
-      font-size: 0.9rem;
-      line-height: 1.55;
+      font-size: 0.82rem;
+      line-height: 1.45;
     }
     .mission-label {
       font-weight: 700;
       color: var(--blue);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       display: block;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .hint-toggle {
-      margin-top: 8px;
+      margin-top: 6px;
       background: #fff;
       border: 1px solid #93c5fd;
       color: var(--blue);
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 6px;
+      padding: 4px 8px;
+      border-radius: 5px;
       cursor: pointer;
     }
     .hint-box {
-      margin-top: 8px;
+      margin-top: 6px;
       background: var(--amber-bg);
       border: 1px solid #fcd34d;
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-size: 0.84rem;
-      line-height: 1.5;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      line-height: 1.4;
       color: #78350f;
       display: none;
     }
@@ -178,13 +185,13 @@
     .metrics {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
+      gap: 6px;
     }
     .metric {
       background: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
+      border-radius: 6px;
+      padding: 5px 4px;
       text-align: center;
     }
     .metric.equal {
@@ -192,58 +199,66 @@
       border-color: #6ee7b7;
     }
     .metric-label {
-      font-size: 0.74rem;
+      font-size: 0.68rem;
       color: var(--sub);
       display: block;
     }
     .metric-val {
-      font-size: 1.05rem;
+      font-size: 0.92rem;
       font-weight: 700;
-      margin-top: 2px;
+      margin-top: 1px;
       display: block;
     }
+    .sliders-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
     .slider-group {
-      margin-bottom: 10px;
+      margin-bottom: 0;
     }
     .slider-head {
       display: flex;
       justify-content: space-between;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
     input[type="range"] {
       width: 100%;
-      height: 28px;
+      height: 22px;
       cursor: pointer;
+      margin: 0;
     }
     .toggles {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-top: 8px;
+      gap: 5px;
+      margin-top: 4px;
     }
     .toggle-item {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.86rem;
+      gap: 6px;
+      font-size: 0.8rem;
       cursor: pointer;
       user-select: none;
     }
     .toggle-item input {
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       cursor: pointer;
+      margin: 0;
     }
     .reset-btn {
       width: 100%;
       margin-top: 8px;
-      padding: 8px;
+      padding: 6px;
       background: #f1f5f9;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.82rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--sub);
       cursor: pointer;
@@ -285,7 +300,7 @@
       <div class="card">
         <div class="card-title">
           <span>交わり方のデータ</span>
-          <span id="statusBadge" style="font-size:0.75rem; color:#059669;"></span>
+          <span id="statusBadge" style="font-size:0.72rem; color:#059669;"></span>
         </div>
         <div class="metrics">
           <div class="metric" id="boxAngle">
@@ -306,19 +321,21 @@
       <!-- コントロール -->
       <div class="card">
         <div class="card-title">円の設定</div>
-        <div class="slider-group">
-          <div class="slider-head">
-            <span style="color:var(--blue);">円Aの半径</span>
-            <span id="labelRA">3.6 cm</span>
+        <div class="sliders-row">
+          <div class="slider-group">
+            <div class="slider-head">
+              <span style="color:var(--blue);">円Aの半径</span>
+              <span id="labelRA">3.6 cm</span>
+            </div>
+            <input type="range" id="sliderRA" min="1.5" max="6.0" step="0.1" value="3.6" />
           </div>
-          <input type="range" id="sliderRA" min="1.5" max="6.0" step="0.1" value="3.6" />
-        </div>
-        <div class="slider-group">
-          <div class="slider-head">
-            <span style="color:var(--red);">円Bの半径</span>
-            <span id="labelRB">4.8 cm</span>
+          <div class="slider-group">
+            <div class="slider-head">
+              <span style="color:var(--red);">円Bの半径</span>
+              <span id="labelRB">4.8 cm</span>
+            </div>
+            <input type="range" id="sliderRB" min="1.5" max="6.0" step="0.1" value="4.8" />
           </div>
-          <input type="range" id="sliderRB" min="1.5" max="6.0" step="0.1" value="4.8" />
         </div>
 
         <div class="toggles">
@@ -364,12 +381,12 @@
       },
       4: {
         title: "STEP 4：なぜAMとBMが等しくなるのか考えよう",
-        text: "「2つの円の半径を同じにして動かす」にもチェックを入れてみよう。2つの円の半径が等しいとき、4本の補助線（AP, AQ, BP, BQ）でどんな四角形ができるかな？　そこからAM＝BMになる理由を説明してみよう。",
+        text: "「2つの円の半径を同じにして動かす」にもチェックを入れてみよう。2つの円の半径が等しいとき、4本の補助線（AP, AQ, BP, BQ）でどんな四角形ができるかな？ そこからAM＝BMになる理由を説明してみよう。",
         hint: "4つの辺がすべて等しい四角形「◯◯形」ができるね！線分PQを折り目にして折ると、点Aと点Bは、、、"
       }
     };
 
-    const PX_PER_CM = 45;
+    const PX_PER_CM = 42;
     let initialized = false;
     let state = {
       ax: 0, ay: 0,
@@ -385,11 +402,11 @@
 
     function initPositions() {
       const rect = canvasWrap.getBoundingClientRect();
-      const w = rect.width || 640;
-      const h = rect.height || 520;
-      state.ax = w * 0.36;
+      const w = rect.width || 600;
+      const h = rect.height || 500;
+      state.ax = w * 0.35;
       state.ay = h * 0.50;
-      state.bx = w * 0.64;
+      state.bx = w * 0.65;
       state.by = h * 0.50;
       initialized = true;
     }
@@ -716,8 +733,8 @@
         document.getElementById("statusBadge").textContent = "2つの円が2点で交わるように調整しよう";
 
         ctx.fillStyle = "#dc2626";
-        ctx.font = "bold 15px sans-serif";
-        ctx.fillText("2つの円が2点で交わるように半径や距離を動かそう", 20, 32);
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillText("2つの円が2点で交わるように半径や距離を動かそう", 16, 28);
       }
 
       // 中心A, B描画
